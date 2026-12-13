@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+
+<head>
+    <title>星图地球上开发示例</title>
+
+    <!-- <script src="../../dist/thirdParty/thirdParty.js"></script> -->
+    <script src="http://localhost:3000/dist/thirdParty/thirdParty.js" onerror="alert('需要先启动星图的地球服务！');"></script>
+
+    <!-- <script type="text/javascript" src="./js/require.min.js" data-main="./js/main"></script> -->
+    <script type="text/javascript" src="http://localhost:3000/examples/gallery/js/require.min.js"
+        data-main="http://localhost:3000/examples/gallery/js/main"></script>
+    <!-- <script type="text/javascript" src="./js/Sandcastle-header.js"></script> -->
+    <script type="text/javascript" src="http://localhost:3000/examples/gallery/js/Sandcastle-header.js"></script>
+
+    <script src="./czm_earth3d_core.js"></script>
+
+    <style>
+        html,
+        body,
+        #GEOVISContainer {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-direction: column;
+            margin: 5px;
+            position: absolute;
+            left: 0px;
+            top: 0px;
+            width: 500px;
+        }
+
+        #toolbar {
+            padding: 2px 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <div id='GEOVISContainer'></div>
+    <div class="toolbar">
+        <div id='toolbar'></div>
+    </div>
+    <script>
+        const { CzmEarth3DApp, CzmImagery, CzmImageLabel, CzmPolyline } = czm_earth3d_2025.czm_earth3d_core
+
+        //Sandcastle_Begin
+        function onload() {
+            // const baseUrl = window.location.host
+            const baseUrl = 'localhost:3000'
+
+            //初始化地球
+            const viewer = new GV.GeoCanvas('GEOVISContainer', {
+                baseLayerPicker: false,
+                imageryProvider: new Cesium.UrlTemplateImageryProvider({
+                    url: `http://${baseUrl}/examples/data/earthTheme/Theme06/{z}/{x}/{y}.jpg`,
+                    maximumLevel: 4,
+                    tilingScheme: new Cesium.GeographicTilingScheme()
+                })
+            });
+
+            {
+                // const app = new CzmEarth3DApp({ czmViewer: viewer })
+                const app = new CzmEarth3DApp({})
+                app.debug = true
+                // @ts-ignore
+                window.g_czmApp = app
+
+                window.g_objs = {}
+
+                const label = app.createObjFromClass(CzmImageLabel)
+                label.position = [116.39, 39.9, 100]
+                window.g_objs.label = label
+
+                var polyline = g_czmApp.createObjFromClass(CzmPolyline)
+                polyline.lbhs = [[116.39, 39.9, 10000], [120.39, 39.9, 10000]]
+                window.g_objs.polyline = polyline
+
+                // // vtxf
+                // window.viewer = viewer
+            }
+
+            // 更换地球主题
+            function changeEarthTheme(theme) {
+                const themeUrl = `http://${baseUrl}/examples/data/earthTheme/${theme}/{z}/{x}/{y}.jpg`
+                const imageryProvider = GV.EarthTheme.getTheme(themeUrl)
+                // 新图层加载完毕后删除上一个图层
+                imageryProvider.readyPromise.then(() => {
+                    viewer.imageryLayers.remove(viewer.imageryLayers.get(0))
+                })
+                // 加载新图层
+                viewer.imageryLayers.addImageryProvider(imageryProvider)
+            }
+            // 添加按钮
+            Sandcastle.addToolbarButton('地球1', () => {
+                changeEarthTheme('Theme01')
+            }, "toolbar");
+            Sandcastle.addToolbarButton('地球2', () => {
+                changeEarthTheme('Theme02')
+            }, "toolbar");
+            Sandcastle.addToolbarButton('地球3', () => {
+                changeEarthTheme('Theme03')
+            }, "toolbar");
+            Sandcastle.addToolbarButton('地球4', () => {
+                changeEarthTheme('Theme04')
+            }, "toolbar");
+            Sandcastle.addToolbarButton('地球5', () => {
+                changeEarthTheme('Theme05')
+            }, "toolbar");
+            Sandcastle.addToolbarButton('地球6', () => {
+                changeEarthTheme('Theme06')
+            }, "toolbar");
+            Sandcastle.addToolbarButton('地球7', () => {
+                changeEarthTheme('Theme07')
+            }, "toolbar");
+        }
+        //Sandcastle_End
+
+    </script>
+</body>

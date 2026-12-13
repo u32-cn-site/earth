@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CzmEarth3DApp_js示例代码</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+    </style>
+
+    <script src="./scripts/czm/cesium_1.130/Cesium/Cesium.js"></script>
+    <link rel="stylesheet" href="./scripts/czm/cesium_1.130/Cesium/Widgets/widgets.css" />
+    <script src="./czm_earth3d_core.js"></script>
+</head>
+
+<body>
+    <div style="width: 100%; height: 100%; display: flex; flex-direction: column;">
+        <div style="width: 100%; height: 20px; background-color: chartreuse; flex: none;"></div>
+        <div id="container"
+            style="width: 100%; height: calc(100% - 20px); background-color: gray; position: relative; touch-action: none;">
+        </div>
+    </div>
+    <!-- <script src="./czm_earth3d_core_test.js"></script> -->
+    <script>
+        const { CzmEarth3DApp, CzmImagery, CzmMzyLabel } = czm_earth3d_2025.czm_earth3d_core
+
+        function main() {
+            const container = document.getElementById('container')
+            const app = new CzmEarth3DApp({
+                container,
+                // viewerConstructorOptions的配置请参考以下文档
+                // https://cesium.com/learn/cesiumjs/ref-doc/Viewer.html#.ConstructorOptions
+                viewerConstructorOptions: {
+                    sceneMode: Cesium.SceneMode.COLUMBUS_VIEW,
+                    mapProjection: new Cesium.WebMercatorProjection(),
+                    scene3DOnly: false,
+                    contextOptions: {
+                        webgl: {
+                            preserveDrawingBuffer: true, //通过canvas.toDataURL()实现截图需要将该项设置为true
+                        },
+                    },
+                }
+            })
+            app.debug = true
+            // @ts-ignore
+            window.g_czmApp = app
+            const imagery = app.createObjFromClass(CzmImagery)
+            if (imagery) {
+                const czmPath = Cesium.buildModuleUrl('').slice(0, -1)
+                console.log(`czmPath: ${czmPath}`)
+                // imagery.source = {
+                //     type: 'TileMapServiceImageryProvider',
+                //     // url: "${czm-path}/Assets/Textures/NaturalEarthII"
+                //     url: `${czmPath}/Assets/Textures/NaturalEarthII`
+                // }
+
+                imagery.source = {
+                    "type": "UrlTemplateImageryProvider",
+                    // "url": "https://{s}.tianditu.gov.cn/cia_c/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=cia&STYLE=default&TILEMATRIXSET=c&FORMAT=tiles&TILEMATRIX={zz}&TILEROW={y}&TILECOL={x}&tk=85c9d12d5d691d168ba5cb6ecaa749eb",
+                    "url": "https://{s}.tianditu.gov.cn/img_c/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=c&FORMAT=tiles&TILEMATRIX={zz}&TILEROW={y}&TILECOL={x}&tk=85c9d12d5d691d168ba5cb6ecaa749eb",
+                    "subdomains": ["t0", "t1", "t2", "t3", "t4", "t5", "t6", "t7"],
+                    "tilingScheme": { "type": "GeographicTilingScheme" },
+                    "customTags": { "zz": "(imageryProvider, x, y, level) => level + 1" }
+                }
+            }
+
+            {
+                const label = app.createObjFromClass(CzmMzyLabel)
+                if (!label) {
+                    console.error(`create label failed`)
+                    return
+                }
+                label.lbh = [116.39, 39.9, 0]
+                label.options = {
+                    "offsetBearing": -20,
+                    "offsetDistance": 1000,
+                    "fontFamily": "楷体",
+                    "fontSize": 18,
+                    "text": "楷体123\n456\n8888",
+                }
+                label.draggable = true
+                // @ts-ignore
+                window.g_label = label
+
+                {
+                    let czmLabel;
+                    let pre;
+
+                    const create = (_lfLabel) => {
+                        czmLabel = _lfLabel
+
+                        const contentDiv = document.createElement('div')
+
+                        contentDiv.style.userSelect = "none";
+                        contentDiv.style.whiteSpace = 'nowrap';
+                        contentDiv.style.pointerEvents = 'all';
+                        contentDiv.style.padding = '2px 6px'
+                        contentDiv.style.cursor = 'pointer'
+
+                        pre = document.createElement("pre");
+                        pre.style.fontFamily = 'inherit';
+                        pre.style.margin = '0px'
+                        contentDiv.appendChild(pre)
+
+                        return contentDiv
+                    }
+                    const update = (_lfLabel, contentDiv) => {
+                        const { options } = _lfLabel
+                        const d = CzmMzyLabel.default.options
+                        const { text = d.text, } = options || {};
+                        pre.innerText = `---${text}---`;
+                    };
+                    const destroy = (label, contentDiv) => {
+                        contentDiv.removeChild(pre)
+                    };
+
+                    label.contentDivConfig = { create, update, destroy }
+                }
+            }
+        }
+
+        main()
+    </script>
+</body>
+
+</html>

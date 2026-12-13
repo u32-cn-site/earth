@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="./czmEarth3dCallParentFunc.js"></script>
+    <!-- 如果引入了Cesium和czm_earth3d_core, 就不需要czmEarth3dCallParentFunc.js begin -->
+    <!-- <script src="../../scripts/czm/cesium_1.130/Cesium/Cesium.js"></script> -->
+    <!-- <script src="../../czm_earth3d_core.js"></script> -->
+    <!-- <script>czm_earth3d_2025.czm_earth3d_core.depends.IFrameMsgInteractionChild.init()</script> -->
+    <!-- 如果引入了Cesium和czm_earth3d_core, 就不需要czmEarth3dCallParentFunc.js end -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            background-color: red;
+        }
+
+        body {
+            background-color: #f0f0f0;
+            overflow: hidden;
+        }
+    </style>
+</head>
+
+<body>
+    <div style="display: flex; width: fit-content; height: fit-content; flex-direction: column; justify-content: center; align-items: center;">
+        <div><h1>iframe窗口交互测试</h1></div>
+        <div>
+            <textarea name="textarea" id="textarea" cols="60" rows="10" resize="auto"></textarea>
+        </div>
+        <div>
+            <button id="btn">调用父窗口函数</button>
+        </div>
+    </div>
+
+    <script>
+        watchBodyResize(document.body.firstElementChild)
+
+        document.getElementById('textarea').value = `\
+const result = await czmEarth3dCallParentFunc(
+    function func(a, b) { 
+        return a + b
+    }, // 函数
+    1, 2 // 参数
+)
+console.log(result)
+`
+
+        document.getElementById('btn').addEventListener('click', async () => {
+            const funcStr = document.getElementById('textarea').value
+            eval(`(async () => {\
+${funcStr} })()
+`)
+        })
+    </script>
+</body>
+
+</html>

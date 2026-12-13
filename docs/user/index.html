@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>u32 earth 用户帮助</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #292b2f; color: #ffffff; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 14px; line-height: 1.75; }
+  header { padding: 28px 24px 20px; background: #232426; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  header h1 { margin: 0 0 6px; font-size: 22px; font-weight: 600; letter-spacing: 0.5px; }
+  header p { margin: 0; color: rgba(255,255,255,0.55); font-size: 13px; }
+  nav { padding: 14px 24px; background: #1f2022; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  nav a { color: #64b5f6; text-decoration: none; margin-right: 18px; font-size: 13px; white-space: nowrap; }
+  nav a:hover { text-decoration: underline; }
+  main { max-width: 980px; padding: 24px; margin: 0 auto; }
+  section { margin-bottom: 36px; }
+  h2 { font-size: 18px; margin: 0 0 12px; padding-left: 10px; border-left: 3px solid #266ec9; }
+  h3 { font-size: 14px; margin: 18px 0 8px; color: rgba(255,255,255,0.85); }
+  p, li { color: rgba(255,255,255,0.85); }
+  ul { padding-left: 22px; margin: 8px 0; }
+  li { margin: 4px 0; }
+  code { background: rgba(255,255,255,0.1); border-radius: 3px; padding: 1px 5px; font-family: Consolas, monospace; font-size: 12px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 4px; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.1); vertical-align: top; }
+  th { color: rgba(255,255,255,0.55); font-weight: 500; background: rgba(255,255,255,0.04); }
+  td:first-child { white-space: nowrap; font-family: Consolas, monospace; color: #8fd0ff; }
+  td:last-child { color: rgba(255,255,255,0.6); }
+  .note { background: rgba(38,110,201,0.14); border: 1px solid rgba(100,181,246,0.35); border-radius: 4px; padding: 10px 12px; font-size: 13px; color: rgba(255,255,255,0.8); }
+  footer { padding: 20px 24px 32px; text-align: center; color: rgba(255,255,255,0.35); font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>u32 earth 用户帮助</h1>
+  <p>三维地球场景编辑工具 · 版本 <!-- version:begin -->0.1.0<!-- version:end --></p>
+</header>
+<nav>
+  <a href="#interface">认识界面</a>
+  <a href="#mouse">鼠标操作</a>
+  <a href="#scene-tree">场景树操作</a>
+  <a href="#view">三维视图与场景文件</a>
+  <a href="#shortcuts">快捷键</a>
+  <a href="#faq">常见问题</a>
+</nav>
+<main>
+
+<section id="interface">
+  <h2>认识界面</h2>
+  <ul>
+    <li><strong>工具栏</strong>：新建 / 打开 / 保存场景，创建视角、文字、折线、多边形、测量对象，打开资源库与本地文件；右侧为本地服务、AI 桥接、B 站视频与帮助。</li>
+    <li><strong>场景树</strong>：左侧面板，按层级列出场景里的组与对象；标题条显示场景名（双击可改），右上角齿轮打开场景设置。</li>
+    <li><strong>三维视图</strong>：右侧地球窗口，按住左键拖动旋转、滚轮缩放、中键或右键拖动平移。</li>
+    <li><strong>状态栏</strong>：底部显示帧率、相机高度与鼠标位置。</li>
+  </ul>
+</section>
+
+<section id="mouse">
+  <h2>鼠标操作</h2>
+  <ul>
+    <li><strong>单击</strong>：选中节点（只选一个）；单击组节点会同时折叠 / 展开。</li>
+    <li><strong>Ctrl + 单击</strong>：加选 / 取消选中（多选）。</li>
+    <li><strong>Shift + 单击</strong>：以最后点击的节点为起点，范围选中。</li>
+    <li><strong>双击</strong>：组节点折叠 / 展开；叶子节点打开或收起行内属性面板。</li>
+    <li><strong>右键</strong>：节点菜单（新建、导入、属性、飞入、重命名、保存节点、删除）；空白处右键作用于根节点。</li>
+    <li><strong>拖拽</strong>：把节点拖到目标位置（行上 25% 插到前面、下 25% 插到后面、中间 50% 挂进组内）；按 <code>Esc</code> 取消拖拽。</li>
+  </ul>
+</section>
+
+<section id="scene-tree">
+  <h2>场景树操作</h2>
+  <ul>
+    <li><strong>新建组 / 新建叶子</strong>：右键组节点（含空白处的根节点）→「新建组节点」/「新建叶子节点」。</li>
+    <li><strong>重命名</strong>：右键「重命名」或按 <code>F2</code>，回车确认、Esc 取消。</li>
+    <li><strong>显隐</strong>：点行尾眼睛图标，或按 <code>Space</code>；组节点会连同子级一起切换。</li>
+    <li><strong>属性</strong>：双击叶子节点，右键「属性」，或按 <code>Enter</code>；属性面板就地展开在该行下方。</li>
+    <li><strong>飞入</strong>：点行内准星，右键「飞入」，或按 <code>F</code>，相机飞到对象位置。</li>
+    <li><strong>过滤</strong>：树顶部输入关键词，只保留命中节点及其路径；按 <code>Ctrl+F</code> 可快速聚焦过滤框。</li>
+    <li><strong>删除</strong>：选中后按 <code>Del</code>，或右键「删除」；会弹确认框，删除不可恢复。</li>
+    <li><strong>复制 / 移动</strong>：目前通过拖拽移动；复制节点请用右键「保存节点」导出后再「导入节点」。</li>
+  </ul>
+</section>
+
+<section id="view">
+  <h2>三维视图与场景文件</h2>
+  <ul>
+    <li><strong>回到初始视角</strong>：工具栏小房子，或焦点在地球上按 <code>H</code>；在房子按钮上右键可把当前视图设为初始视角（也可按 <code>Shift+H</code>）。</li>
+    <li><strong>捕获视角</strong>：工具栏眼睛按钮，或焦点在地球上按 <code>C</code>，当前相机姿态会保存为「视角」对象。</li>
+    <li><strong>保存 / 另存为 / 打开</strong>：<code>Ctrl+S</code> / <code>Ctrl+Alt+S</code> / <code>Ctrl+O</code>，或工具栏文件组；场景名未保存时标题条有红点。</li>
+    <li><strong>导入模型 / 图片 / JSON</strong>：工具栏「载入资源」走资源库；「本地文件」或在地球 / 场景树内按 <code>Ctrl+V</code> 粘贴本地路径。</li>
+  </ul>
+</section>
+
+<section id="shortcuts">
+  <h2>快捷键</h2>
+  <p class="note">快捷键按焦点域生效：焦点在左侧场景树时响应「场景树」一栏，焦点在右侧地球时响应「三维视图」一栏；输入框、弹窗内不响应。焦点域用来防止误操作——点过地球之后再按删除键不会删掉场景树节点。</p>
+  <!-- shortcuts:begin -->
+    <!-- 本段表格由 npm run gen:help 从 src/ui/shortcuts/shortcuts.json 生成，请勿手改 -->
+    <h3>场景树（焦点在左侧场景树面板）</h3>
+    <table>
+      <thead><tr><th>按键</th><th>功能</th><th>生效条件</th></tr></thead>
+      <tbody>
+      <tr><td><code>Del</code> / <code>Backspace</code></td><td>删除选中节点（弹确认框）</td><td>单选或多选；焦点在场景树</td></tr>
+      <tr><td><code>F2</code></td><td>重命名节点</td><td>单选；焦点在场景树</td></tr>
+      <tr><td><code>Enter</code></td><td>组节点折叠 / 展开；叶子节点开 / 关属性面板</td><td>单选；焦点在场景树</td></tr>
+      <tr><td><code>Space</code></td><td>切换节点显隐（组节点连同子级）</td><td>单选；焦点在场景树</td></tr>
+      <tr><td><code>F</code></td><td>飞入节点对象</td><td>单选；对象支持飞入；焦点在场景树</td></tr>
+      <tr><td><code>Ctrl+A</code></td><td>全选：无过滤词选中整棵树，有过滤词只选标签命中项</td><td>焦点在场景树</td></tr>
+      <tr><td><code>Esc</code></td><td>先清空过滤词，再清空选中</td><td>焦点在场景树；右键菜单打开时让位给菜单</td></tr>
+      <tr><td><code>Ctrl+F</code></td><td>聚焦场景树过滤框</td><td>焦点在场景树</td></tr>
+      <tr><td><code>Shift+F10</code></td><td>在选中节点处打开右键菜单</td><td>单选；焦点在场景树</td></tr>
+      </tbody>
+    </table>
+    <h3>全局（输入框、可编辑区域内不生效）</h3>
+    <table>
+      <thead><tr><th>按键</th><th>功能</th><th>生效条件</th></tr></thead>
+      <tbody>
+      <tr><td><code>Ctrl+Z</code></td><td>撤销上一步场景编辑（不含相机漫游）</td><td>任意焦点（输入框内为浏览器原生文本撤销；弹窗打开时不生效）</td></tr>
+      <tr><td><code>Ctrl+Shift+Z</code> / <code>Ctrl+Y</code></td><td>重做被撤销的操作</td><td>任意焦点（输入框内除外；弹窗打开时不生效）</td></tr>
+      <tr><td><code>Ctrl+S</code></td><td>保存场景文件（原有）</td><td>任意焦点（输入框内除外）</td></tr>
+      <tr><td><code>Ctrl+Alt+S</code></td><td>场景文件另存为（原有）</td><td>任意焦点（输入框内除外）</td></tr>
+      <tr><td><code>Ctrl+O</code></td><td>打开本地场景文件（原有）</td><td>任意焦点（输入框内除外）</td></tr>
+      <tr><td><code>F1</code> / <code>?</code></td><td>新标签打开用户帮助页</td><td>任意焦点</td></tr>
+      </tbody>
+    </table>
+    <h3>三维视图（焦点在右侧地球容器）</h3>
+    <table>
+      <thead><tr><th>按键</th><th>功能</th><th>生效条件</th></tr></thead>
+      <tbody>
+      <tr><td><code>Del</code> / <code>Backspace</code></td><td>删除选中节点（弹确认框）</td><td>单选或多选；焦点在三维视图</td></tr>
+      <tr><td><code>F2</code></td><td>重命名节点</td><td>单选；焦点在三维视图</td></tr>
+      <tr><td><code>Enter</code></td><td>组节点折叠 / 展开；叶子节点开 / 关属性面板</td><td>单选；焦点在三维视图</td></tr>
+      <tr><td><code>Space</code></td><td>切换节点显隐（组节点连同子级）</td><td>单选；焦点在三维视图</td></tr>
+      <tr><td><code>F</code></td><td>飞入节点对象</td><td>单选；对象支持飞入；焦点在三维视图</td></tr>
+      <tr><td><code>Ctrl+A</code></td><td>全选：无过滤词选中整棵树，有过滤词只选标签命中项</td><td>焦点在三维视图</td></tr>
+      <tr><td><code>Esc</code></td><td>先清空过滤词，再清空选中</td><td>焦点在三维视图；右键菜单打开时让位给菜单</td></tr>
+      <tr><td><code>Shift+F10</code></td><td>在选中节点处打开右键菜单</td><td>单选；焦点在三维视图</td></tr>
+      <tr><td><code>H</code></td><td>回到初始视角</td><td>焦点在三维视图；拾取 / 编辑中不生效</td></tr>
+      <tr><td><code>Shift+H</code></td><td>将当前视图设为初始视角</td><td>焦点在三维视图；拾取 / 编辑中不生效</td></tr>
+      <tr><td><code>C</code></td><td>捕获当前视角为视角对象</td><td>焦点在三维视图；拾取 / 编辑中不生效</td></tr>
+      <tr><td><code>P</code></td><td>开关对象拾取（开启后点击三维对象即选中并联动场景树）</td><td>焦点在三维视图；创建 / 绘制拾取进行中不响应</td></tr>
+      </tbody>
+    </table>
+    <!-- shortcuts:end -->
+</section>
+
+<section id="faq">
+  <h2>常见问题</h2>
+  <h3>工具栏本地服务显示红点 / 保存失败</h3>
+  <p>本地文件读写、文件选择框与 AI 桥接都依赖本机的 u32-local-server。点服务按钮按引导安装并启动；页面必须经服务同源地址（<code>/file/</code> 下）打开，否则桥接会被浏览器拦截。</p>
+  <h3>AI 桥接一直未连接</h3>
+  <p>确认本地服务在线、AI 工具已按提示词接入；服务重启后端口变化会自动重连，也可在 AI 弹窗里手动断开再连接。</p>
+  <h3>删除后能撤销吗</h3>
+  <p>删除不可恢复（对象会从引擎销毁）。删除前请确认，或先「保存节点」留一份。</p>
+  <h3>快捷键没反应</h3>
+  <p>先点一下场景树或地球，让焦点落到对应区域；输入框内按键会交给输入框本身。</p>
+</section>
+
+</main>
+<footer>u32 earth · 北京尽飞科技有限公司</footer>
+</body>
+</html>

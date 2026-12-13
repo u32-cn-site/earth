@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CzmEarth3D 文档中心</title>
+    <link rel="stylesheet" href="styles/docs.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>CzmEarth3D 文档中心 - 基于Cesium的三维地球应用开发框架</h1>
+        </header>
+
+        <div class="content">
+            <div class="sidebar">
+                <h3>文档列表</h3>
+                <ul class="doc-list">
+                    <li><a href="#" data-doc="快速开始.md">快速开始</a></li>
+                    <li><a href="#" data-doc="CzmEarth3DApp组织关系图.md">CzmEarth3DApp组织关系图</a></li>
+                    <li><a href="#" data-doc="CzmCustomPrimitive使用指南.md">CzmCustomPrimitive使用指南</a></li>
+                    <li><a href="#" data-doc="Cesium的shader使用指南.md">Cesium的shader使用指南</a></li>
+                    <li><a href="#" data-doc="材质配置参考.md">材质配置参考</a></li>
+                    <li><a href="#" data-doc="开发注意事项.md">开发注意事项</a></li>
+                    <li><a href="#" data-doc="misc.md">杂项</a></li>
+                </ul>
+            </div>
+
+            <div class="main-content">
+                <div class="doc-header">
+                    <h2 id="doc-title">选择一个文档开始阅读</h2>
+                    <div class="doc-actions">
+                        <button id="toggle-toc">显示目录</button>
+                    </div>
+                </div>
+                <div id="doc-content" class="markdown-content">
+                    <div class="welcome-message">
+                        <h3>欢迎使用 CzmEarth3D 文档中心</h3>
+                        <p>请从左侧选择要查看的文档。</p>
+                    </div>
+                </div>
+                <div id="table-of-contents" class="table-of-contents" style="display: none;">
+                    <h4>目录</h4>
+                    <ul id="toc-list"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="scripts/mermaid.min.js"></script>
+    <script>
+        mermaid.initialize({ startOnLoad: false, theme: 'default' });
+    </script>
+    <script src="scripts/marked.umd.js"></script>
+    <script src="scripts/marked-parser.js"></script>
+    <script src="scripts/docs-app.js"></script>
+</body>
+</html>

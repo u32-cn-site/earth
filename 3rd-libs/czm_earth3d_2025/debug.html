@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CzmEarth3DApp_ts示例</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+    </style>
+
+    <script src="./scripts/czm/cesium_1.130/Cesium/Cesium.js"></script>
+    <link rel="stylesheet" href="./scripts/czm/cesium_1.130/Cesium/Widgets/widgets.css" />
+
+    <script src="./czm_earth3d_core.js"></script>
+</head>
+
+<body>
+    <div style="width: 100%; height: 100%; display: flex; flex-direction: column;">
+        <div style="width: 100%; height: 20px; background-color: chartreuse; flex: none;"></div>
+        <div id="container"
+            style="width: 100%; height: calc(100% - 20px); background-color: gray; position: relative; touch-action: none;"></div>
+    </div>
+    <script src="./czm_earth3d_core_test.js"></script>
+</body>
+
+</html>

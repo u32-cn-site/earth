@@ -1,0 +1,25 @@
+# u32-earth
+
+> u32 地球 Web 应用：Cesium 三维地球页面，支持经浏览器桥（u32-local-server /bridge）被 AI 操控。本文件为功能索引，各文档详情见 /docs/ 下内容。
+
+**桥接基地址**：`http://127.0.0.1:<端口>`（由 u32-local-server 提供，页面 AI 桥面板可查）
+
+## 文档索引（GET 相对路径获取全文）
+
+- [AI 桥接指南](docs/ai/bridge/guide.md) - AI 操控本页面的完整指南：runScript 约定、行为守则、建对象/截图/删除配方，**动手前必读**
+
+## ID短码（多实例时指定操作对象）
+
+一个浏览器标签页 = 一个独立实例，各有 appInstanceId（UUID）。**ID短码 = appInstanceId 前 2 个字符**
+（十六进制，不区分大小写）：
+
+- 实例名册：GET `<桥接基地址>/bridge/api/pages`
+- 用户给短码时按「appInstanceId 前 2 字符」匹配（不区分大小写）；唯一命中才发指令，
+  命中 0 条或多条时列出全部候选让用户重选，禁止猜
+- 发指令始终用完整 appInstanceId（POST `<桥接基地址>/bridge/api/send/<appInstanceId>`），短码只用于挑选
+
+## 30 秒上手（AI 操控）
+
+1. `curl http://127.0.0.1:<端口>/bridge/api/pages` 找 appId=u32-earth 条目，确定目标 appInstanceId（可用 ID短码挑选）
+2. `curl -X POST <基地址>/bridge/api/send/<appInstanceId> -H 'Content-Type: application/json' -d '{"type":"runScript","payload":{"code":"return await (await fetch(new URL('docs/ai/bridge/guide.md', location.href))).text()"}}'` 读桥接指南
+3. 按指南用 runScript 操控
