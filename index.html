@@ -1,39 +1,243 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>u32-earth</title>
-    <script>
-        window.CESIUM_BASE_URL = "./3rd-libs/czm_earth3d_2025/scripts/czm/cesium_1.130/Cesium/";
-    </script>
-    <script src="./3rd-libs/czm_earth3d_2025/scripts/czm/cesium_1.130/Cesium/Cesium.js"></script>
-    <link rel="stylesheet" href="./3rd-libs/czm_earth3d_2025/scripts/czm/cesium_1.130/Cesium/Widgets/widgets.css" />
-    <script src="./3rd-libs/czm_earth3d_2025/czm_earth3d_core.js"></script>
-    <style>
-        html,
-        body {
-            margin: 0;
-            padding: 0;
-            height: 100%;
-            overflow: hidden;
-        }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>u32-earth · 网页端三维地球引擎</title>
+<meta name="description" content="u32-earth —— 网页端三维地球引擎，Cesium 内核 + 自研图元体系，支持三维场景、标绘、测量与离线影像。" />
+<style>
+  :root {
+    --bg: #04070d;
+    --fg: #e9f0ff;
+    --dim: #8ea0bd;
+    --line: rgba(140, 180, 255, 0.18);
+    --brand: #3b82f6;
+    --brand-2: #22d3ee;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  #stars, #glow { position: fixed; inset: 0; pointer-events: none; }
+  #glow {
+    background:
+      radial-gradient(1200px 700px at 78% 118%, rgba(37, 99, 235, 0.42), transparent 62%),
+      radial-gradient(900px 600px at 12% -10%, rgba(34, 211, 238, 0.14), transparent 60%),
+      radial-gradient(600px 600px at 50% 50%, rgba(12, 24, 48, 0.9), transparent 78%);
+  }
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: #fff;
+    animation: tw 4s ease-in-out infinite;
+  }
+  @keyframes tw { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.9; } }
 
-        #app {
-            width: 100%;
-            height: 100%;
-            background-color: gray;
-            position: relative;
-            touch-action: none;
-        }
-    </style>
-  <script type="module" crossorigin src="./assets/index-CA9VRxRK.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Bk3FcCU1.css">
+  /* 地球弧：右下方巨大球体的一角 */
+  #earth {
+    position: fixed;
+    right: -18vw;
+    bottom: -34vw;
+    width: 74vw;
+    height: 74vw;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 34% 30%, rgba(96, 165, 250, 0.55), rgba(14, 46, 110, 0.75) 42%, rgba(4, 10, 24, 0.96) 68%);
+    box-shadow: inset 0 0 120px rgba(59, 130, 246, 0.35), 0 0 220px rgba(37, 99, 235, 0.25);
+    pointer-events: none;
+  }
+  #earth::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+      repeating-linear-gradient(0deg, rgba(147, 197, 253, 0.09) 0 1px, transparent 1px 42px),
+      repeating-linear-gradient(90deg, rgba(147, 197, 253, 0.07) 0 1px, transparent 1px 42px);
+    mask-image: radial-gradient(circle at 40% 35%, #000 40%, transparent 72%);
+    -webkit-mask-image: radial-gradient(circle at 40% 35%, #000 40%, transparent 72%);
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    padding: 0 clamp(24px, 7vw, 120px);
+  }
+  .inner { max-width: 780px; }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    letter-spacing: 0.18em;
+    color: var(--dim);
+    text-transform: uppercase;
+    margin-bottom: clamp(20px, 3vh, 34px);
+  }
+  .brand i {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #7dd3fc, #1d4ed8 60%, #0b1c3a);
+    box-shadow: 0 0 18px rgba(59, 130, 246, 0.7);
+    display: inline-block;
+  }
+
+  h1 {
+    font-size: clamp(34px, 6.2vw, 76px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+    background: linear-gradient(92deg, #ffffff 8%, #bfdbfe 46%, #67e8f9 96%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 18px;
+  }
+  .sub {
+    font-size: clamp(15px, 1.7vw, 19px);
+    color: #a9bcd8;
+    line-height: 1.7;
+    max-width: 34em;
+  }
+
+  .feats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin: clamp(26px, 4.2vh, 44px) 0;
+    list-style: none;
+  }
+  .feats li {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 16px 15px;
+    background: rgba(10, 20, 40, 0.55);
+    backdrop-filter: blur(6px);
+  }
+  .feats span {
+    display: block;
+    font-size: 13px;
+    color: #cfe0f7;
+    line-height: 1.5;
+  }
+  .feats b {
+    display: block;
+    font-size: 15px;
+    color: #ffffff;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+
+  .actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 26px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+    text-decoration: none;
+    background: linear-gradient(96deg, var(--brand), #0ea5e9);
+    box-shadow: 0 14px 34px rgba(37, 99, 235, 0.38);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 18px 42px rgba(37, 99, 235, 0.5); }
+  .btn:active { transform: translateY(0); }
+  .btn svg { width: 18px; height: 18px; }
+  .hint { font-size: 13px; color: var(--dim); }
+  .hint code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: #9fd3ff;
+  }
+
+  footer {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 3;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 16px clamp(24px, 7vw, 120px) 18px;
+    font-size: 12px;
+    color: #6f81a0;
+    border-top: 1px solid rgba(140, 180, 255, 0.1);
+    background: linear-gradient(0deg, rgba(4, 7, 13, 0.92), rgba(4, 7, 13, 0));
+  }
+
+  @media (max-width: 860px) {
+    .feats { grid-template-columns: 1fr; }
+    #earth { width: 120vw; height: 120vw; right: -45vw; bottom: -62vw; }
+    body { overflow: auto; }
+    .wrap { align-items: flex-start; padding-top: 14vh; }
+    footer { position: static; margin-top: 40px; flex-direction: column; align-items: flex-start; gap: 6px; }
+  }
+</style>
 </head>
-
 <body>
-    <div id="app"></div>
-</body>
+  <div id="glow"></div>
+  <div id="stars"></div>
+  <div id="earth"></div>
 
+  <main class="wrap">
+    <div class="inner">
+      <div class="brand"><i></i><span>u32-earth</span></div>
+
+      <h1>网页端三维地球引擎</h1>
+      <p class="sub">基于 Cesium 内核与自研 czm 图元体系，在浏览器里构建可交互的三维地球场景：场景树、标绘、测量、离线影像，一处都不少。</p>
+
+      <ul class="feats">
+        <li><b>Cesium 内核</b><span>成熟的渲染管线与地理坐标体系，开箱即用</span></li>
+        <li><b>自研图元</b><span>标签、标绘、网格、特效，统一的对象模型</span></li>
+        <li><b>可被 AI 操控</b><span>通过本地桥直接下发指令，无需模拟点击</span></li>
+      </ul>
+
+      <div class="actions">
+        <a class="btn" href="/app/">
+          <span>进入地球应用</span>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+        <span class="hint">建议在桌面浏览器打开，显卡驱动需支持 WebGL 2.0</span>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <span>版权所有 © 北京尽飞科技有限公司</span>
+    <span><code>earth.u32.cn</code></span>
+  </footer>
+
+<script>
+  // 星点：随机分布 + 错峰闪烁，纯前端生成，不依赖任何外部资源
+  (function () {
+    var box = document.getElementById('stars');
+    var n = 140;
+    for (var i = 0; i < n; i++) {
+      var d = document.createElement('span');
+      d.className = 'star';
+      var size = (Math.random() * 1.6 + 0.6).toFixed(2);
+      d.style.width = size + 'px';
+      d.style.height = size + 'px';
+      d.style.left = (Math.random() * 100).toFixed(2) + '%';
+      d.style.top = (Math.random() * 100).toFixed(2) + '%';
+      d.style.opacity = (Math.random() * 0.5 + 0.2).toFixed(2);
+      d.style.animationDelay = (Math.random() * 4).toFixed(2) + 's';
+      d.style.animationDuration = (3 + Math.random() * 4).toFixed(2) + 's';
+      box.appendChild(d);
+    }
+  })();
+</script>
+</body>
 </html>
