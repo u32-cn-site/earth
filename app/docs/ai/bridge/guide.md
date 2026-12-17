@@ -68,6 +68,13 @@ u32-earth 页面 = 一个全屏的「三维地球窗口」+ 叠在其上的「�
   同目录还有 CzmEarth3DApp.md / CzmEarth3DCamera.md / CzmViewer.md。
 - 确认自带 API 实现不了，才允许直接调 Cesium 的 viewer.camera
 
+## 已知坑（实测，文档没写但会踩的）
+
+- **不要主动 `location.reload()`**：重载后 `appInstanceId` 会变化（短码跟着变），且场景被重置为默认（自建对象全丢、默认影像/网格恢复）；只有页面崩溃后的自动恢复才保留场景。需要刷新状态用对象 API 或让用户手动操作。
+- **`CzmImagery` 换影像预设**：`obj.setPreset('gaode_mercator_wgs84')` 返回成功但 `source` 仍是 `null`（地球变蓝）；要直接赋值克隆后的 `presets.gaode_mercator_wgs84.obj.source`（`JSON.parse(JSON.stringify(...))`）。
+- **`CzmCustomLabel`（HTML 覆盖层标签）**：运行期改 `labelStyle.innerHTML` 不生效，HTML 只能由 `contentDivConfig.{create,update,destroy}` 回调写入；新建后要先设 `lbh` 等定位成功再改 `labelStyle`/`contentDivConfig`，否则锚点永远 `display:none`；回调函数不能 JSON 序列化，页面刷新即丢。
+- **场景树取值**：节点没有 `name`，名称用 `item.label`；`rootItem.children.value` 是数组；建分组用 `sceneTree.createGroup(parent, 名称)`；对象带循环引用（`next/previous`），不要 `JSON.stringify` 整个对象。
+
 ## 配方
 
 ### 配方① 建三维折线（createObjLeaf 一键建对象+挂树，正规路径）
@@ -88,12 +95,18 @@ return item.obj.id;
 ### 配方② 截图（内置方法，一行调用即回 { path } 本地文件路径，直接读取该文件看图自查；按截取范围三选一，方法名即范围）
 
 ```js
-return await bridge.screenshots.screenshot3dEarthWindow(1280);  // 只截三维地球窗口（不含页面 UI），准确且无需用户操作
-return await bridge.screenshots.screenshotWholePage();           // 截整页 = 页面 UI + 三维地球窗口（页面内合成，无需用户操作，CSS 还原可能有偏差）
-return await bridge.screenshots.screenshotScreenByUserAuth();    // 截当前页面画面（像素级最准含一切 UI，需用户点一次浏览器授权确认）
+return await bridge.screenshots.screenshot3dEarthWindow(1280);  // 只截三维地球窗口（WebGL 画布，不含页面 UI 和 HTML 覆盖层）
+return await bridge.screenshots.screenshotWholePage();           // 截整页 = 页面 UI + 三维地球窗口（html2canvas 重绘 + 贴画布位图，见下方能力边界）
+return await bridge.screenshots.screenshotScreenByUserAuth();    // 系统层画面（canvas + HTML 覆盖层 + 页面 UI 全在，像素级最准）
 ```
 
-选择建议：只要三维地球画面用 screenshot3dEarthWindow；要完整页面画面先 screenshotWholePage，确认还原不准再用 screenshotScreenByUserAuth（提示用户点一下授权确认）。
+**能力边界（2026-12-17 实测，选型前必看）：**
+
+- `screenshot3dEarthWindow`：只读 Cesium WebGL canvas 的像素。影像、`CzmPoint`、`CzmLabel`/`CzmLabels` 等 Cesium 原生图元能截到；`CzmCustomLabel`、`CzmImageLabel`、`CzmCustomOverlay`、`CzmEChartsOverlay`、`CzmIFrameOverlay` 这类 **HTML/DOM 覆盖层标签和页面 UI 截不到**（它们不在画布里）。
+- `screenshotWholePage`：html2canvas 重绘 `document.body`（跳过 canvas 元素）+ 贴回三维画布位图。工具栏、场景树等普通布局 DOM 能重绘；但 Cesium 的 DOM 覆盖层标签挂在 `overflow:hidden` 容器里的 0×0 锚点 `div` 上，会被 html2canvas 按父盒裁剪整块剪掉；`-webkit-text-stroke`/`paint-order` 这类 CSS 还原也差。高缩放（约 900km 高空）等复杂场景实测出现过：回包超时、拍完视角漂移（420 万米 → 714 万米）、偶发丢一行原生文字标签。
+- `screenshotScreenByUserAuth`：系统层最终合成画面，三维 canvas + HTML 覆盖层标签 + 页面 UI 全都在内，像素级最准；浏览器已授权时不弹确认直接回。**验收 HTML 覆盖层标签只能用这个。**
+
+**选择建议**：只要三维地球画布用 `screenshot3dEarthWindow`；画面里有 HTML 覆盖层标签、或要整页验收，用 `screenshotScreenByUserAuth`（提示用户点一下授权确认）；`screenshotWholePage` 仅作不想让用户点授权时的折中，且截完必须复核标签是否完整、视角有没有漂。
 
 ### 配方③ 删除对象（按建对象时返回的 obj id 整棵移除并销毁；未找到返回 false）
 
